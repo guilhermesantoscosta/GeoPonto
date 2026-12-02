@@ -96,8 +96,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .terr circle { fill: var(--c); stroke: rgb(15 35 25 / .65); stroke-width: calc(3 * var(--k)); }
 .terr .n { text-anchor: middle; font-weight: 800; fill: #1d2a31; pointer-events: none; transform-box: fill-box; transform-origin: center; }
 .terr .res { text-anchor: middle; pointer-events: none; }
-.terr .label { display: none; text-anchor: middle; font-weight: 700; fill: #fff; stroke: rgb(0 0 0 / .7); stroke-width: calc(4 * var(--k)); paint-order: stroke; pointer-events: none; }
-.terr:hover .label, .terr:focus-visible .label, .terr.selected .label, .terr.neighbor .label { display: block; }
+.labels .label { display: none; text-anchor: middle; font-weight: 700; fill: #fff; stroke: rgb(0 0 0 / .75); stroke-width: calc(4 * var(--k)); paint-order: stroke; pointer-events: none; }
+.labels .label.on, .labels .label.hot { display: block; }
 .terr:hover circle, .terr:focus-visible circle { stroke: #fff; stroke-width: calc(5 * var(--k)); }
 .terr.can circle { stroke: #fff; stroke-width: calc(4 * var(--k)); animation: pulse 1.3s ease-in-out infinite; }
 .terr.selected circle { stroke: #fff; stroke-width: calc(7 * var(--k)); animation: none; }

@@ -548,15 +548,20 @@ function buildMap() {
     lines.appendChild(el("line", { x1, y1, x2, y2, "data-a": a, "data-b": b, class: sea ? "sea" : "" }));
   });
   svg.appendChild(lines);
+  const layer = el("g", { class: "labels" }); // nomes numa camada acima de todos os pontos
   Object.entries(TERRITORIES).forEach(([id, [nome, , x, y]]) => {
     const g = el("g", { class: "terr", "data-id": id, tabindex: 0, role: "button", "aria-label": nome });
     g.appendChild(el("circle", { cx: x, cy: y, r }));
-    const label = el("text", { x, y: y + r * 1.9, class: "label", "font-size": r * .75 }); label.textContent = nome;
-    g.append(el("text", { x, y: y + r * .35, class: "n", "font-size": r * 1.05 }), el("text", { x: x + r * .95, y: y - r * .7, class: "res", "font-size": r * .8 }), label);
+    const label = el("text", { x, y: y + r * 1.9, class: "label", "data-id": id, "font-size": r * .75 }); label.textContent = nome; layer.appendChild(label);
+    g.append(el("text", { x, y: y + r * .35, class: "n", "font-size": r * 1.05 }), el("text", { x: x + r * .95, y: y - r * .7, class: "res", "font-size": r * .8 }));
+    const hot = on => { label.classList.toggle("hot", on); if (on) layer.appendChild(label); }; // o nome sob o mouse fica por cima dos outros nomes
+    g.addEventListener("mouseenter", () => hot(true)); g.addEventListener("mouseleave", () => hot(false));
+    g.addEventListener("focus", () => hot(true)); g.addEventListener("blur", () => hot(false));
     g.addEventListener("click", () => clickTerritory(id));
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clickTerritory(id); } });
     svg.appendChild(g);
   });
+  svg.appendChild(layer);
 }
 
 function canAct(id) {
@@ -587,6 +592,7 @@ function render() {
     }
   });
   prevArmies = { ...state.armies };
+  document.querySelectorAll(".labels .label").forEach(l => l.classList.toggle("on", !!sel && (l.dataset.id === sel || NEIGHBORS[sel].has(l.dataset.id))));
   document.querySelectorAll(".edges line").forEach(l =>
     l.classList.toggle("active", !!sel && (l.dataset.a === sel || l.dataset.b === sel)));
   renderHud(); renderMission(); renderInfo(); renderPlayers(); renderLog();

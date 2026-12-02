@@ -3,17 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GeoPontos</title>
+<title>War Mundi</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar">
-  <h1>GeoPontos</h1>
+  <h1>War Mundi</h1>
   <span id="status" role="status"></span>
+  <button id="homeBtn" title="Menu inicial">☰ Menu</button>
+  <button id="tutBtn" title="Tutorial rápido">? Tutorial</button>
   <button id="newGame" class="primary">Novo jogo</button>
   <details id="menu" class="menu">
     <summary>Jogo ▾</summary>
     <div class="menu-pop">
+      <button id="hostRoom">Criar sala (professor)</button>
+      <button id="joinRoom">Entrar em sala (aluno)</button>
+      <hr>
       <button id="saveSlot">Salvar</button>
       <button id="loadSlot">Carregar</button>
       <button id="exportFile">Exportar arquivo</button>
@@ -22,11 +27,36 @@
   </details>
 </header>
 
+<div id="home" class="home">
+  <svg id="homeMap" class="home-bg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="home-shade"></div>
+  <div class="home-card">
+    <header class="home-title">
+      <small>Conquista · Recursos · Missões secretas</small>
+      <h1>WAR <span>MUNDI</span></h1>
+      <p>Domine continentes, dispute recursos e cumpra suas missões antes dos colegas.</p>
+    </header>
+    <nav class="home-btns">
+      <button id="hPlay" class="m-main"><span class="ic">▶</span><span class="tx"><b>Jogar</b><small>Neste aparelho · 2 a 8 jogadores</small></span></button>
+      <button id="hResume" class="m-item" hidden><span class="ic">↻</span><span class="tx"><b>Continuar partida</b><small>Retomar de onde parou</small></span></button>
+      <div class="m-row">
+        <button id="hHost" class="m-item"><span class="ic">🎓</span><span class="tx"><b>Criar sala</b><small>Professor · projeta o mapa</small></span></button>
+        <button id="hJoin" class="m-item"><span class="ic">📱</span><span class="tx"><b>Entrar em sala</b><small>Aluno · use o código</small></span></button>
+      </div>
+      <button id="hTut" class="m-item"><span class="ic">⚡</span><span class="tx"><b>Tutorial rápido</b><small>Aprenda em 1 minuto</small></span></button>
+    </nav>
+    <footer class="home-foot">
+      <span class="dots8"><i class="owner-0"></i><i class="owner-1"></i><i class="owner-2"></i><i class="owner-3"></i><i class="owner-4"></i><i class="owner-5"></i><i class="owner-6"></i><i class="owner-7"></i></span>
+      <small>Mapa-múndi em projeção Equal Earth · de 12 a 60 territórios</small>
+    </footer>
+  </div>
+</div>
+
 <main class="layout">
   <section id="stage" class="stage">
     <div id="hud" class="hud"></div>
     <div class="map-wrap">
-      <svg id="map" viewBox="0 0 640 980" role="img" aria-label="Mapa das Américas"></svg>
+      <svg id="map" viewBox="0 0 640 980" role="img" aria-label="Mapa-múndi"></svg>
       <div id="banner" class="banner" aria-live="polite"></div>
       <div id="dice" class="dice-box" hidden>
         <div class="side"><h4 id="diceAN">Ataque</h4><div id="diceA" class="row"></div></div>
@@ -37,6 +67,7 @@
     </div>
   </section>
   <aside class="panel">
+    <section id="mission"></section>
     <section id="players"></section>
     <section id="info"></section>
     <section id="log"></section>
@@ -46,6 +77,9 @@
 <dialog id="setup">
   <h2>Novo jogo</h2>
   <label class="count">Jogadores <select id="numPlayers"></select></label>
+  <div class="count top"><span>Continentes</span><div id="contChips" class="picks"></div></div>
+  <label class="count">Território <select id="terrCount"></select></label>
+  <label class="count">Limite de rodadas <select id="limit"></select></label>
   <div id="setupRows"></div>
   <p class="hint">Nome com até 10 caracteres. Se escolher uma cor já usada, os dois jogadores trocam de cor.</p>
   <div class="actions">
@@ -53,6 +87,33 @@
     <button id="startGame" class="primary">Começar</button>
   </div>
 </dialog>
+<dialog id="lobby">
+  <h2>Sala do professor</h2>
+  <p>Código para os alunos: <b id="lobbyCode" class="code"></b></p>
+  <ul id="lobbyList" class="lobby-list"></ul>
+  <div class="count top"><span>Continentes</span><div id="lobbyChips" class="picks"></div></div>
+  <label class="count">Território <select id="lobbyTerr"></select></label>
+  <label class="count">Limite de rodadas <select id="lobbyLimit"></select></label>
+  <p class="hint">Este aparelho só administra a partida: não joga. Precisa de 2 a 8 alunos.</p>
+  <div class="actions"><button id="cancelLobby">Cancelar</button><button id="startOnline" class="primary" disabled>Iniciar partida</button></div>
+</dialog>
+<dialog id="join">
+  <h2>Entrar em uma sala</h2>
+  <label class="count">Código <input id="joinCode" maxlength="5" autocomplete="off" style="text-transform:uppercase"></label>
+  <label class="count">Seu nome <input id="joinName" maxlength="10" autocomplete="off"></label>
+  <p id="joinMsg" class="hint"></p>
+  <div class="actions"><button id="cancelJoin">Fechar</button><button id="doJoin" class="primary">Entrar</button></div>
+</dialog>
+<dialog id="tutorial">
+  <div class="tut">
+    <h2 id="tutTitle"></h2>
+    <div id="tutBody"></div>
+    <div id="tutDemo" class="tut-demo" hidden></div>
+  </div>
+  <div id="tutDots" class="dots"></div>
+  <div class="actions"><button id="tutSkip">Pular</button><button id="tutPrev">◀</button><button id="tutNext" class="primary">Próximo ▶</button></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

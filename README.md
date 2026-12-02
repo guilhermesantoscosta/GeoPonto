@@ -6,9 +6,6 @@ modo online pensado para sala de aula, em que o professor administra a partida s
 
 ![Partida de exemplo do War Mundi](docs/mapa-mundi.svg)
 
-> A imagem acima é uma partida de exemplo desenhada pelo próprio código do jogo (não é uma captura de tela).
-> Para usar uma captura real, salve-a em `docs/captura.png` e troque o caminho acima.
-
 ## Como jogar
 
 Cada rodada, quem está na vez faz três etapas:
